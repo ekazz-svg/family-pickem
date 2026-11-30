@@ -230,11 +230,18 @@
       const a = cs.find((c) => c.homeAway === 'away') || cs[0] || {};
       const h = cs.find((c) => c.homeAway === 'home') || cs[1] || {};
       const st = ((comp.status || ev.status || {}).type) || {};
+      // Season record (W-L or W-L-T) as ESPN reports it right now.
+      const rec = (c) => {
+        const r = (c.records || []).find((x) => x.type === 'total' || x.name === 'overall');
+        return r && /^\d+-\d+(-\d+)?$/.test(r.summary || '') ? r.summary : null;
+      };
       return {
         away: teamCode(a.team && a.team.abbreviation),
         home: teamCode(h.team && h.team.abbreviation),
         awayScore: Number(a.score) || 0,
         homeScore: Number(h.score) || 0,
+        awayRec: rec(a),
+        homeRec: rec(h),
         state: st.state === 'post' && st.completed === false ? 'pre' : st.state || 'pre',
         detail: st.shortDetail || st.detail || '',
         date: ev.date || comp.date || null,
@@ -251,11 +258,13 @@
     const warnings = [];
     const games = sheet.games.map((g, i) => {
       const ev = events.find((e) => (e.away === g.away && e.home === g.home) || (e.away === g.home && e.home === g.away));
-      const m = { ...g, idx: i, state: 'pre', awayScore: null, homeScore: null, winner: null, tie: false, detail: '', date: null, manual: false };
+      const m = { ...g, idx: i, state: 'pre', awayScore: null, homeScore: null, awayRec: null, homeRec: null, winner: null, tie: false, detail: '', date: null, manual: false };
       if (ev) {
         const flip = ev.away !== g.away;
         m.awayScore = flip ? ev.homeScore : ev.awayScore;
         m.homeScore = flip ? ev.awayScore : ev.homeScore;
+        m.awayRec = flip ? ev.homeRec : ev.awayRec;
+        m.homeRec = flip ? ev.awayRec : ev.homeRec;
         m.state = ev.state;
         m.detail = ev.detail;
         m.date = ev.date;
@@ -627,7 +636,7 @@
     if (g.state === 'post') status = g.manual ? 'Final (entered by hand)' : g.detail || 'Final';
     else if (g.state === 'in') status = `<span class="live-dot" aria-hidden="true"></span>LIVE · ${esc(g.detail)}`;
     else status = esc(kickoffText(g.date) || 'Not started');
-    const side = (t, sc) => {
+    const side = (t, sc, rec) => {
       const names = pickers(t);
       const won = g.state === 'post' && (g.winner === t || (g.tie && CFG.tieCountsAsWin));
       const lost = g.state === 'post' && g.winner && g.winner !== t;
@@ -635,7 +644,7 @@
       const mark = won ? '<span class="mark good-ink" aria-label="won">✓</span>' : '';
       const showScore = g.state !== 'pre' && sc != null && !g.manual;
       return `<div class="side ${cls}">
-        <div class="team"><span class="tname">${teamTile(t)}${esc(teamName(t))}${mark}</span>${showScore ? `<span class="score">${sc}</span>` : ''}</div>
+        <div class="team"><span class="tname">${teamTile(t)}<span class="tlabel">${esc(teamName(t))}${rec ? `<span class="trec" title="Season record">${esc(rec)}</span>` : ''}</span>${mark}</span>${showScore ? `<span class="score">${sc}</span>` : ''}</div>
         <div class="pickers">${names.length ? names.map(chip).join('') : '<span class="muted small">No one</span>'}<span class="count">${names.length}</span></div>
       </div>`;
     };
@@ -643,8 +652,8 @@
     const tags = (turkey ? '<span class="tag turkey"><span aria-hidden="true">🦃</span> Thanksgiving</span>' : '') + (tbGame ? '<span class="tag">Tiebreaker game</span>' : '');
     return `<article class="game ${g.state}${turkey ? ' turkey' : ''}">
       <header><span class="gstatus">${status}</span>${tags ? `<span class="tags">${tags}</span>` : ''}</header>
-      ${side(g.away, g.awayScore)}
-      ${side(g.home, g.homeScore)}
+      ${side(g.away, g.awayScore, g.awayRec)}
+      ${side(g.home, g.homeScore, g.homeRec)}
     </article>`;
   }
 
