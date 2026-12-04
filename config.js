@@ -32,11 +32,6 @@ window.PICKEM_CONFIG = {
   // as a miss for everyone instead.
   tieCountsAsWin: true,
 
-  // Nobody is marked "Out" until at least this many of the week's games are
-  // final, even if they can no longer win. Until then everyone reads
-  // "Still alive". Set to 0 to mark people out as soon as the math says so.
-  showOutAfterFinals: 5,
-
   // NFL season year (the year the season started).
   season: 2026,
 
