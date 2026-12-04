@@ -2,7 +2,7 @@
   'use strict';
 
   const CFG = Object.assign(
-    { sheetCsvUrl: '', season: 2026, leagueName: "Family Pick'em", tieCountsAsWin: true },
+    { sheetCsvUrl: '', season: 2026, leagueName: "Family Pick'em", tieCountsAsWin: true, showOutAfterFinals: 5 },
     window.PICKEM_CONFIG || {}
   );
   const QS = new URLSearchParams(location.search);
@@ -554,8 +554,10 @@
       headline = leaders.length === 1 ? `${leaders[0]} leads with ${plural(top, 'win')}` : `${listNames(leaders)} tied with ${plural(top, 'win')}`;
       const bits = [`${done} of ${games.length} games final`];
       if (live) bits.push(`${plural(live, 'game')} live now`);
-      const alive = paths.filter((p) => p.alive).length;
-      bits.push(`${plural(alive, 'person', 'people')} can still win`);
+      if (showOut()) {
+        const alive = paths.filter((p) => p.alive).length;
+        bits.push(`${plural(alive, 'person', 'people')} can still win`);
+      }
       sub = bits.join(' · ') + '.';
       if (live) {
         const proj = stats.map((s) => ({ name: s.name, v: s.w + s.upNow }));
@@ -584,10 +586,20 @@
     return order.slice(0, Math.max(0, order.length - 2)).every((g) => g.state === 'post');
   }
 
+  // Nobody is shown as out until enough games are final (showOutAfterFinals in
+  // config.js, 5 by default), even when the math already rules them out, so an
+  // early loss doesn't spoil the week. Everyone still playing reads "Still alive".
+  function showOut() {
+    const done = last.games.filter((g) => g.state === 'post').length;
+    return done >= Math.min(Number(CFG.showOutAfterFinals) || 0, last.games.length);
+  }
+  const looksAlive = (p) => p.alive || !showOut();
+
   function statusCell(path, s) {
     const finished = last.games.every((g) => g.state === 'post');
     if (path.clinched) return `<span class="badge good">🏆 ${finished ? 'Winner' : 'Clinched'}</span>`;
-    if (!path.alive) return `<span class="badge out">✕ Out</span>`;
+    if (!path.alive && showOut()) return `<span class="badge out">✕ Out</span>`;
+    if (!path.alive) return `<span class="badge alive"><span class="dot" aria-hidden="true"></span>Still alive</span>`;
     if (finished) return `<span class="badge alive">⚖️ Tiebreaker</span>`;
     let need = '';
     if (!showPaths()) return `<span class="badge alive"><span class="dot" aria-hidden="true"></span>Still alive</span>`;
@@ -609,7 +621,7 @@
     const body = rows.map(({ s, p }) => {
       if (s.w !== prev) { rank++; prev = s.w; }
       const live = anyLive ? `<td class="num live-col">${s.upNow ? `<span class="up">▲${s.upNow}</span>` : ''}${s.downNow ? ` <span class="down">▼${s.downNow}</span>` : ''}${!s.upNow && !s.downNow ? '<span class="muted">–</span>' : ''}</td>` : '';
-      return `<tr class="${s.name === me ? 'me-row ' : ''}${p.alive ? '' : 'is-out'}">
+      return `<tr class="${s.name === me ? 'me-row ' : ''}${looksAlive(p) ? '' : 'is-out'}">
         <td class="num rank"><span class="rk${rank === 1 ? ' r1' : ''}">${rank}</span></td>
         <td class="who">${esc(s.name)}</td>
         <td class="num rec"><strong>${s.w}</strong><span class="muted">-${s.l}</span></td>
@@ -624,7 +636,7 @@
         <thead><tr><th class="num">#</th><th>Player</th><th class="num">W-L</th>${anyLive ? '<th class="num" title="Picks winning / losing in games being played right now">Live</th>' : ''}<th class="num" title="Most wins still possible">Best</th><th>Status</th></tr></thead>
         <tbody>${body}</tbody>
       </table></div>
-      <p class="foot">W-L counts finished games. ${anyLive ? '<b>Live</b> shows picks winning ▲ or losing ▼ in games being played now. ' : ''}<b>Best</b> is the most wins still possible. “Still alive” means they can still win the week, checking every possible result of the games left${last.sheet.rule === 'same' ? ', with the tiebreaker rule below' : ''}.${showPaths() ? '' : ' What each person needs to win shows up once the Sunday afternoon games are final.'}</p>
+      <p class="foot">W-L counts finished games. ${anyLive ? '<b>Live</b> shows picks winning ▲ or losing ▼ in games being played now. ' : ''}<b>Best</b> is the most wins still possible. “Still alive” means they can still win the week, checking every possible result of the games left${last.sheet.rule === 'same' ? ', with the tiebreaker rule below' : ''}.${showOut() ? '' : ` Nobody is marked out until ${Number(CFG.showOutAfterFinals)} games are final.`}${showPaths() ? '' : ' What each person needs to win shows up once the Sunday afternoon games are final.'}</p>
     </section>`;
   }
 
@@ -706,7 +718,7 @@
       </table></div>`;
     else {
       const clinched = last.paths.filter((p) => p.clinched).map((p) => p.name);
-      const running = last.paths.filter((p) => p.alive && !p.clinched).map((p) => p.name);
+      const running = showOut() ? last.paths.filter((p) => p.alive && !p.clinched).map((p) => p.name) : [];
       let note;
       if (clinched.length) note = `Not needed this week: ${listNames(clinched)} ${clinched.length > 1 ? 'share' : 'has'} the win on picks alone.`;
       else if (running.length >= 2 && running.length <= 6) note = `Still in the running: ${listNames(running)}. Their guesses go here once they're in on Monday.`;
