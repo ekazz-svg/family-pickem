@@ -1,0 +1,186 @@
+/* December holiday looks. Only applies when <html data-hfx> is set by index.html
+   (holidayTheme in config.js); the moving pieces are built by holidays.js.
+   Every animation lives in the header or on small icons: scores, picks and the
+   standings never move, and it all stops for people who turn on "reduce motion". */
+
+/* ── Colors per look ───────────────────────────────────────── */
+:root[data-holiday="snow"]:not([data-theme="dark"]) { --page: #edf2f5; --surface-2: #f6f9fb; --line: #dde5ea; --line-2: #cdd9e0; --accent: #2f86a8; --accent-ink: #1f6f8b; --accent-wash: rgba(47,134,168,.10); --hol: #bfe6f2; }
+:root[data-holiday="sweater"]:not([data-theme="dark"]) { --page: #f3ede3; --surface-2: #faf7f2; --line: #e8e0d3; --line-2: #d8ccba; --accent: #a3202d; --accent-ink: #8e1b27; --accent-wash: rgba(163,32,45,.08); --hol: #f3cf7a; }
+:root[data-holiday="christmas"]:not([data-theme="dark"]) { --page: #f6f2e9; --surface-2: #fbf9f4; --line: #e7e1d3; --line-2: #d7cfbd; --accent: #1d6b45; --accent-ink: #17583a; --accent-wash: rgba(29,107,69,.09); --hol: #ffd27a; --tag-bg: rgba(200,32,47,.12); --tag-ink: #a3192a; }
+:root[data-holiday="newyear"]:not([data-theme="dark"]) { --page: #f1f0f4; --surface-2: #f8f8fb; --line: #e2e1e9; --line-2: #d2d0dc; --accent: #4656b0; --accent-ink: #3a4896; --accent-wash: rgba(70,86,176,.09); --hol: #f0d68e; --tag-bg: rgba(201,164,62,.18); --tag-ink: #765708; }
+:root[data-holiday="gingerbread"]:not([data-theme="dark"]) { --page: #f8f0e2; --surface-2: #fcf8f1; --line: #ece1cd; --line-2: #ddcdb2; --accent: #2e8b6e; --accent-ink: #23705a; --accent-wash: rgba(46,139,110,.10); --hol: #ffd9a8; }
+/* Dark mode keeps the regular dark page and only brightens the accent. */
+:root[data-holiday="snow"][data-theme="dark"] { --accent: #6cc3e3; --accent-ink: #8fd3ec; --accent-wash: rgba(108,195,227,.14); }
+:root[data-holiday="sweater"][data-theme="dark"] { --accent: #ff7a85; --accent-ink: #ff9aa3; --accent-wash: rgba(255,122,133,.14); }
+:root[data-holiday="christmas"][data-theme="dark"] { --accent: #5cc98f; --accent-ink: #7fd8a8; --accent-wash: rgba(92,201,143,.14); --tag-bg: rgba(255,90,100,.16); --tag-ink: #ff9aa2; }
+:root[data-holiday="newyear"][data-theme="dark"] { --accent: #9aa7ff; --accent-ink: #b4beff; --accent-wash: rgba(154,167,255,.14); --tag-bg: rgba(229,190,90,.16); --tag-ink: #f0d68e; }
+:root[data-holiday="gingerbread"][data-theme="dark"] { --accent: #5fd1ad; --accent-ink: #84dfc2; --accent-wash: rgba(95,209,173,.14); }
+:root[data-holiday="snow"] { --hol: #bfe6f2; } :root[data-holiday="sweater"] { --hol: #f3cf7a; } :root[data-holiday="christmas"] { --hol: #ffd27a; }
+:root[data-holiday="newyear"] { --hol: #f0d68e; } :root[data-holiday="gingerbread"] { --hol: #ffd9a8; }
+
+[data-holiday="snow"] .masthead { background: radial-gradient(70% 110% at 82% 10%, rgba(170,205,240,.28), transparent 60%), linear-gradient(180deg, #2a4470, #121f3a 85%); }
+[data-holiday="sweater"] .masthead { background: linear-gradient(180deg, #a52234, #7a1522); }
+[data-holiday="christmas"] .masthead { background: radial-gradient(60% 90% at 80% 30%, rgba(255,190,90,.2), transparent 65%), linear-gradient(180deg, #173d2e, #0b2219); }
+[data-holiday="newyear"] .masthead { background: radial-gradient(70% 100% at 78% 20%, rgba(120,110,200,.25), transparent 60%), linear-gradient(180deg, #1b1f3d, #0a0c1c); }
+[data-holiday="gingerbread"] .masthead { background: radial-gradient(70% 110% at 85% 10%, rgba(255,200,140,.2), transparent 60%), linear-gradient(180deg, #8a4b22, #5e2f15); }
+
+/* ── Layers: decorations behind the words, edges along the bottom ── */
+[data-hfx] .masthead::after { display: none; }
+[data-hfx] .masthead > .wrap { position: relative; z-index: 1; }
+[data-hfx] .top, [data-hfx] .hero { position: relative; z-index: 2; }
+.hol-fx, .hol-mascot { position: absolute; inset: 0; pointer-events: none; }
+.hol-fx { z-index: 0; overflow: hidden; }
+.hol-mascot { z-index: 1; }
+.hol-edge { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; pointer-events: none; }
+.hol-edge svg { display: block; }
+.hol-fill { fill: var(--page); }
+.hol-fx svg, .hol-mascot svg { position: absolute; }
+.hol-mascot .hm-year svg { position: static; }
+
+[data-hfx] .holiday-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  font: 700 13px/1 var(--display); letter-spacing: .08em; padding: 5px 9px 4px; border-radius: 6px;
+  color: var(--band-ink); background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.32);
+}
+[data-hfx] .holiday-pill svg { width: 13px; height: 13px; animation: hol-wob 2.4s ease-in-out infinite; }
+[data-holiday="snow"] .holiday-pill { background: rgba(160,210,225,.22); border-color: rgba(190,228,240,.5); }
+[data-holiday="sweater"] .holiday-pill { background: rgba(23,74,48,.7); border-color: rgba(247,239,226,.45); }
+[data-holiday="christmas"] .holiday-pill { background: rgba(212,42,53,.35); border-color: rgba(255,214,120,.55); }
+[data-holiday="newyear"] .holiday-pill { background: rgba(227,199,122,.18); border-color: rgba(227,199,122,.6); }
+[data-hfx] .hero .eyebrow .hol { color: var(--hol); }
+
+/* ── Small fun on the page itself ───────────────────────────── */
+[data-hfx] .card h2::before {
+  width: 18px; height: 18px; border-radius: 0; background: center / contain no-repeat;
+  animation: hol-wob 2.4s ease-in-out infinite;
+}
+[data-holiday="snow"] .card h2::before { animation: hol-spin 6s linear infinite; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233f93b3' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 3 3-3M9 20l3-3 3 3'/%3E%3C/svg%3E"); }
+[data-holiday="sweater"] .card h2::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 16'%3E%3Cpath d='M2 2.5l3 4.5 3-4.5M10 2.5l3 4.5 3-4.5M2 9l3 4.5 3-4.5M10 9l3 4.5 3-4.5' stroke='%23c42a38' stroke-width='2.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+[data-holiday="christmas"] .card h2::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 20'%3E%3Cpath d='M12 12C8 4 2 6 1 9c3 0 3 3 1 5 4 2 8 1 10-2z' fill='%231d7b4f'/%3E%3Cpath d='M12 12c4-8 10-6 11-3-3 0-3 3-1 5-4 2-8 1-10-2z' fill='%232c9a62'/%3E%3Ccircle cx='10' cy='13' r='2.6' fill='%23d4202f'/%3E%3Ccircle cx='14' cy='13' r='2.6' fill='%23d4202f'/%3E%3Ccircle cx='12' cy='9.8' r='2.6' fill='%23ec3d47'/%3E%3C/svg%3E"); }
+[data-holiday="newyear"] .card h2::before { animation: hol-pulse 1.8s ease-in-out infinite; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1l2.2 8.8L23 12l-8.8 2.2L12 23l-2.2-8.8L1 12l8.8-2.2z' fill='%23d4ad42'/%3E%3C/svg%3E"); }
+[data-holiday="gingerbread"] .card h2::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 20C3 10 7 4 12 4s9 6 9 16z' fill='%23d23b3b'/%3E%3Ccircle cx='9' cy='10' r='1.2' fill='%23fff'/%3E%3Ccircle cx='14' cy='8' r='1.2' fill='%23fff'/%3E%3Ccircle cx='15' cy='14' r='1.2' fill='%23fff'/%3E%3Ccircle cx='8' cy='15' r='1.2' fill='%23fff'/%3E%3C/svg%3E"); }
+
+/* Sparkles on the leader's rank. */
+[data-hfx] .rk.r1 { position: relative; }
+[data-hfx] .rk.r1::before, [data-hfx] .rk.r1::after {
+  content: ""; position: absolute; width: 10px; height: 10px; background: #e0a21b;
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  animation: hol-tw 1.8s ease-in-out infinite;
+}
+[data-hfx] .rk.r1::before { top: -5px; right: -5px; }
+[data-hfx] .rk.r1::after { bottom: -3px; left: -4px; width: 7px; height: 7px; animation-delay: -.9s; }
+
+/* "Christmas Day" / "New Year's Eve" on those days' games. */
+.tag.hol-tag { background: var(--tag-bg, var(--gold-wash)); color: var(--tag-ink, var(--gold-ink)); }
+.game.hol-game:not(.in) { border-color: color-mix(in srgb, var(--tag-ink, var(--gold)) 35%, var(--line)); box-shadow: inset 0 3px 0 color-mix(in srgb, var(--tag-ink, var(--gold)) 70%, transparent); }
+
+/* ── Shared motion ─────────────────────────────────────────── */
+.hf-fall { position: absolute; top: -16px; opacity: .9; animation: hol-drift linear infinite; }
+@keyframes hol-drift { 0% { transform: translate(0,0) rotate(0) } 33% { transform: translate(16px,110px) rotate(200deg) } 66% { transform: translate(-10px,220px) rotate(400deg) } 100% { transform: translate(8px,360px) rotate(620deg) } }
+.hf-tw { animation: hol-tw 1.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes hol-tw { 0%,100% { opacity: .15; transform: scale(.4) } 50% { opacity: 1; transform: scale(1) } }
+@keyframes hol-wob { 0%,100% { transform: rotate(-12deg) } 50% { transform: rotate(12deg) } }
+@keyframes hol-spin { to { transform: rotate(360deg) } }
+@keyframes hol-pulse { 50% { transform: scale(.7) rotate(45deg); opacity: .75 } }
+@keyframes hol-bob { 50% { transform: translateY(-7px) } }
+.hm-blink { animation: hol-blink 4s infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes hol-blink { 0%,93%,100% { transform: scaleY(1) } 96% { transform: scaleY(.1) } }
+.hf-led { filter: drop-shadow(0 0 4px currentColor); animation: hol-led 1.25s ease-in-out infinite; }
+@keyframes hol-led { 50% { opacity: .2; filter: none } }
+
+/* ── First Snow ────────────────────────────────────────────── */
+[data-holiday="snow"] .hero { padding: 30px 190px 46px 0; }
+.hf-bigflake { top: -24px; opacity: .85; animation: hol-fallspin linear infinite; }
+@keyframes hol-fallspin { to { transform: translate(-26px,360px) rotate(360deg) } }
+.hf-slide { position: absolute; left: -60px; bottom: 10px; width: 40px; animation: hol-slide 10s linear infinite; }
+.hf-slide svg { position: static; width: 40px; display: block; transform: rotate(8deg); animation: hol-hop 10s linear infinite; }
+@keyframes hol-slide { to { left: 100%; } }
+@keyframes hol-hop { 0%,46%,56%,100% { transform: translateY(0) rotate(8deg) } 51% { transform: translateY(-16px) rotate(-12deg) } }
+.hf-drift { width: 100%; height: 28px; margin-bottom: -1px; }
+.hm-snowman { right: 0; bottom: 10px; height: 176px; filter: drop-shadow(0 6px 10px rgba(0,0,0,.25)); animation: hol-bob 2.2s ease-in-out infinite; }
+.hm-wave { animation: hol-wave 1.4s ease-in-out infinite; }
+@keyframes hol-wave { 50% { transform: rotate(-22deg) } }
+.hm-toss { animation: hol-toss 1.8s ease-in-out infinite; }
+@keyframes hol-toss { 50% { transform: translateY(-34px) rotate(360deg) } }
+
+/* ── Ugly Sweater ──────────────────────────────────────────── */
+[data-holiday="sweater"] .hero { padding: 30px 250px 109px 0; }
+.hf-knit { inset: 0; width: 100%; height: 100%; }
+.hf-band { width: calc(100% + 80px); height: 75px; animation: hol-scroll 5s linear infinite; }
+@keyframes hol-scroll { to { transform: translateX(-80px) } }
+.hf-leds { position: absolute; left: 0; bottom: 69px; width: 100%; height: 12px; overflow: visible; }
+.hm-knitball { right: -6px; bottom: 94px; width: 232px; }
+.hm-hop { animation: hol-hopball 1.6s ease-in-out infinite; }
+@keyframes hol-hopball { 0%,100% { transform: translateY(0) scale(1,1) } 12% { transform: scale(1.07,.93) } 45% { transform: translateY(-16px) rotate(-7deg) } 75% { transform: translateY(0) rotate(5deg) } }
+
+/* ── Christmas Lights ──────────────────────────────────────── */
+[data-holiday="christmas"] .hero { padding: 30px 200px 76px 0; }
+.hf-lights { width: 100%; height: 62px; margin-bottom: 2px; overflow: visible; }
+.hf-bulb { filter: drop-shadow(0 0 6px currentColor); animation: hol-chase 1.98s linear infinite; }
+@keyframes hol-chase { 0%,30% { opacity: 1 } 50%,80% { opacity: .25; filter: none } 100% { opacity: 1 } }
+.hm-santaball { right: 0; bottom: 38px; height: 156px; filter: drop-shadow(0 8px 12px rgba(0,0,0,.35)); transform-origin: 50% 100%; animation: hol-rock 2.4s ease-in-out infinite; }
+@keyframes hol-rock { 0%,100% { transform: rotate(-5deg) } 50% { transform: rotate(5deg) translateY(-6px) } }
+.hm-tip { animation: hol-tip 1.2s ease-in-out infinite; }
+@keyframes hol-tip { 50% { transform: rotate(9deg) } }
+.hm-sleigh { top: 50px; right: -170px; width: 160px; transform-origin: 0 50%; animation: hol-fly 9s linear infinite; }
+@keyframes hol-fly { 0% { right: -170px; transform: translateY(6px) scale(1); opacity: 1 } 35% { transform: translateY(-6px) scale(.9) } 70% { right: 45%; transform: translateY(2px) scale(.72); opacity: 1 } 100% { right: 58%; transform: translateY(-14px) scale(.4); opacity: 0 } }
+.hm-gallop { animation: hol-gallop .5s ease-in-out infinite; }
+@keyframes hol-gallop { 50% { transform: translateY(-2.5px) rotate(-5deg) } }
+.hm-nose { animation: hol-nose .9s steps(1) infinite; }
+@keyframes hol-nose { 50% { fill: #7a1218 } }
+
+/* ── New Year's Eve ────────────────────────────────────────── */
+[data-holiday="newyear"] .hero { padding: 30px 290px 44px 0; }
+.hf-confetti { inset: 0; width: 100%; height: 100%; }
+.hf-goldrule { height: 7px; background: linear-gradient(90deg, transparent 0 40%, rgba(255,255,255,.9) 50%, transparent 60% 100%) 0 0 / 300% 100% no-repeat, linear-gradient(180deg, #e3c77a 0 2px, transparent 2px 4px, #b8923a 4px 7px); animation: hol-shine 3.5s linear infinite; }
+@keyframes hol-shine { from { background-position: 100% 0, 0 0 } to { background-position: -100% 0, 0 0 } }
+.hm-year {
+  position: absolute; right: 0; bottom: 44px; display: flex; align-items: center;
+  font: 800 112px/1 var(--display); color: transparent; -webkit-text-stroke: 2.5px #e3c77a; letter-spacing: .02em;
+  animation: hol-glow 2.4s ease-in-out infinite;
+}
+@keyframes hol-glow { 50% { filter: drop-shadow(0 0 12px rgba(243,217,139,.85)) } }
+.hm-flip { height: 96px; margin: 0 4px; animation: hol-flip 3.2s ease-in-out infinite; }
+@keyframes hol-flip { 0%,55% { transform: rotateY(0) } 100% { transform: rotateY(360deg) } }
+.hm-fireworks { right: -20px; bottom: 20px; width: 340px; }
+.hm-fw { animation: hol-fw 2.6s ease-out infinite; }
+@keyframes hol-fw { 0% { transform: scale(.1); opacity: 0 } 12% { opacity: 1 } 65% { opacity: .9 } 100% { transform: scale(1.2); opacity: 0 } }
+
+/* ── Gingerbread ───────────────────────────────────────────── */
+[data-holiday="gingerbread"] .hero { padding: 30px 190px 64px 0; }
+.hf-icing { width: 100%; height: 30px; margin-bottom: -1px; }
+.hm-ginger { right: 0; bottom: 16px; height: 178px; filter: drop-shadow(0 6px 10px rgba(0,0,0,.28)); animation: hol-bob .5s ease-in-out infinite; }
+.hm-legA { animation: hol-leg 1s ease-in-out infinite; }
+.hm-legB { animation: hol-leg 1s ease-in-out infinite reverse; }
+@keyframes hol-leg { 0%,100% { transform: rotate(16deg) } 50% { transform: rotate(-16deg) } }
+.hm-armA { animation: hol-arm 1s ease-in-out infinite; }
+.hm-armB { animation: hol-arm 1s ease-in-out infinite reverse; }
+@keyframes hol-arm { 0%,100% { transform: rotate(-10deg) } 50% { transform: rotate(12deg) } }
+.hm-fast { animation-duration: .32s; }
+.hf-run { position: absolute; bottom: 26px; left: 100%; width: 30px; animation: hol-run 8s linear infinite; }
+.hf-run svg { position: static; width: 30px; display: block; }
+@keyframes hol-run { 0% { left: 100% } 25% { transform: translateY(-6px) } 50% { transform: none } 75% { transform: translateY(-6px) } 100% { left: -60px; transform: none } }
+
+/* ── Phones ────────────────────────────────────────────────── */
+@media (max-width: 560px) {
+  [data-holiday="snow"] .hero { padding: 20px 112px 40px 0; }
+  .hm-snowman { height: 120px; right: -6px; }
+  [data-holiday="sweater"] .hero { padding: 20px 122px 96px 0; }
+  .hm-knitball { width: 132px; bottom: 88px; right: -4px; }
+  [data-holiday="christmas"] .hero { padding: 20px 110px 70px 0; }
+  .hm-santaball { height: 104px; bottom: 36px; }
+  .hm-sleigh { top: 2px; width: 110px; }
+  [data-holiday="newyear"] .hero { padding: 20px 122px 34px 0; }
+  .hm-year { font-size: 44px; -webkit-text-stroke-width: 1.5px; bottom: 40px; right: 6px; }
+  .hm-flip { height: 38px; margin: 0 1px; }
+  .hm-fireworks { width: 170px; right: -14px; bottom: 30px; }
+  [data-holiday="gingerbread"] .hero { padding: 20px 104px 58px 0; }
+  .hm-ginger { height: 118px; right: -6px; }
+}
+
+@media (max-width: 420px) { [data-hfx] .holiday-pill svg { display: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-hfx] *, [data-hfx] *::before, [data-hfx] *::after { animation: none !important; }
+  .hf-fall, .hf-bigflake, .hm-sleigh, .hf-slide, .hf-run { display: none; }
+}
