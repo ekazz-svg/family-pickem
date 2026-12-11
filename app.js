@@ -9,7 +9,15 @@
   const DEMO = QS.has('demo') || !CFG.sheetCsvUrl;
   const ME_KEY = 'pickem.me';
   // Set in index.html from holidayTheme in config.js.
-  const THANKSGIVING = document.documentElement.getAttribute('data-holiday') === 'thanksgiving';
+  const HOLIDAY = document.documentElement.getAttribute('data-holiday') || '';
+  const THANKSGIVING = HOLIDAY === 'thanksgiving';
+  // The words in front of "Live now" / "Up next" during each holiday look.
+  const HOLIDAY_EYEBROW = {
+    thanksgiving: 'Thanksgiving week', snow: 'Snow day', sweater: 'Sweaters on',
+    christmas: 'Under the tree', newyear: 'Ring it in', gingerbread: 'Fresh baked',
+  };
+  // The phone's address-bar color for each holiday header.
+  const HOLIDAY_BAR = { snow: '#2a4470', sweater: '#a52234', christmas: '#173d2e', newyear: '#1b1f3d', gingerbread: '#8a4b22' };
 
   // ── Teams ────────────────────────────────────────────────────
   // code: [nickname, city, ...other spellings people might type]
@@ -126,6 +134,16 @@
   function isThanksgiving(iso) {
     const d = iso ? new Date(iso) : null;
     return !!d && !isNaN(d) && d.getMonth() === 10 && d.getDay() === 4 && d.getDate() >= 22;
+  }
+  // Christmas Day and New Year's Eve/Day games get a tag during those looks.
+  function holidayGameTag(iso) {
+    const d = iso ? new Date(iso) : null;
+    if (!d || isNaN(d)) return '';
+    const m = d.getMonth(), day = d.getDate();
+    if (HOLIDAY === 'christmas' && m === 11 && day === 25) return '<span aria-hidden="true">🎁</span> Christmas Day';
+    if (HOLIDAY === 'newyear' && m === 11 && day === 31) return '<span aria-hidden="true">🎆</span> New Year\'s Eve';
+    if (HOLIDAY === 'newyear' && m === 0 && day === 1) return '<span aria-hidden="true">🎆</span> New Year\'s Day';
+    return '';
   }
   function kickoffText(iso) {
     if (!iso) return '';
@@ -568,7 +586,7 @@
     const segs = order.map((g) => `<span class="seg ${g.state}" title="${esc(g.away)} @ ${esc(g.home)}"></span>`).join('');
     const prog = `${done} of ${games.length} final${live ? ` · ${live} live` : ''}`;
     const eyebrow = left === 0 ? 'Final results' : live ? 'Live now' : done === 0 ? 'Up next' : 'In progress';
-    return `<p class="eyebrow">${THANKSGIVING ? '<span class="hol">Thanksgiving week</span> · ' : ''}${eyebrow}</p>
+    return `<p class="eyebrow">${HOLIDAY_EYEBROW[HOLIDAY] ? `<span class="hol">${HOLIDAY_EYEBROW[HOLIDAY]}</span> · ` : ''}${eyebrow}</p>
       <h2>${esc(headline)}</h2><p class="sub">${esc(sub)}</p>
       <div class="progress" role="img" aria-label="${esc(prog)}"><div class="segs">${segs}</div><span class="lbl">${esc(prog)}</span></div>`;
   }
@@ -649,8 +667,10 @@
       </div>`;
     };
     const turkey = THANKSGIVING && isThanksgiving(g.date);
-    const tags = (turkey ? '<span class="tag turkey"><span aria-hidden="true">🦃</span> Thanksgiving</span>' : '') + (tbGame ? '<span class="tag">Tiebreaker game</span>' : '');
-    return `<article class="game ${g.state}${turkey ? ' turkey' : ''}">
+    const holTag = holidayGameTag(g.date);
+    const tags = (turkey ? '<span class="tag turkey"><span aria-hidden="true">🦃</span> Thanksgiving</span>' : '') +
+      (holTag ? `<span class="tag hol-tag">${holTag}</span>` : '') + (tbGame ? '<span class="tag">Tiebreaker game</span>' : '');
+    return `<article class="game ${g.state}${turkey ? ' turkey' : ''}${holTag ? ' hol-game' : ''}">
       <header><span class="gstatus">${status}</span>${tags ? `<span class="tags">${tags}</span>` : ''}</header>
       ${side(g.away, g.awayScore, g.awayRec)}
       ${side(g.home, g.homeScore, g.homeRec)}
@@ -815,7 +835,7 @@
     btn.innerHTML = dark ? ICONS.sun : ICONS.moon;
     btn.setAttribute('aria-label', label);
     btn.title = label;
-    $('#theme-color')?.setAttribute('content', dark ? '#0f281d' : '#17402e');
+    $('#theme-color')?.setAttribute('content', HOLIDAY_BAR[HOLIDAY] || (dark ? '#0f281d' : '#17402e'));
   }
   applyTheme(store.get(THEME_KEY) === 'dark' ? 'dark' : 'light');
   $('#theme').addEventListener('click', () => {

@@ -23,8 +23,9 @@
   (function () {
     var cfg = (window.PICKEM_CONFIG && window.PICKEM_CONFIG.holidayTheme) || 'auto';
     var q = new URLSearchParams(location.search).get('holiday');
-    if (q) cfg = q; // ?holiday=thanksgiving or ?holiday=off to preview
-    var on = cfg === 'thanksgiving';
+    if (q) cfg = q; // ?holiday=snow (or thanksgiving, sweater, christmas, newyear, gingerbread, off) to preview
+    var looks = ['thanksgiving', 'snow', 'sweater', 'christmas', 'newyear', 'gingerbread'];
+    var on = looks.indexOf(cfg) >= 0 ? cfg : '';
     if (cfg === 'auto') {
       // Thanksgiving is the 4th Thursday of November. Show it from that Monday
       // through the Tuesday after (Monday night's game ends late).
@@ -32,14 +33,22 @@
       var nov1 = new Date(y, 10, 1).getDay();
       var day = 1 + ((4 - nov1 + 7) % 7) + 21;
       var start = new Date(y, 10, day - 3), end = new Date(y, 10, day + 6);
-      on = now >= start && now < end;
+      if (now >= start && now < end) on = 'thanksgiving';
+      // December: a new look each pick'em week (Wednesday through Tuesday),
+      // counted from the week with Christmas in it.
+      var cy = now.getMonth() === 0 ? y - 1 : y;
+      var xmasWed = new Date(cy, 11, 25 - ((new Date(cy, 11, 25).getDay() + 4) % 7));
+      var wk = Math.floor((now - xmasWed) / 864e5 / 7);
+      if (!on) on = { '-2': 'snow', '-1': 'sweater', '0': 'christmas', '1': 'newyear' }[wk] || '';
     }
-    if (on) document.documentElement.setAttribute('data-holiday', 'thanksgiving');
+    if (on) document.documentElement.setAttribute('data-holiday', on);
+    if (on && on !== 'thanksgiving') document.documentElement.setAttribute('data-hfx', '');
   })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="holidays.css">
 <style>
   /* ── Tokens ─────────────────────────────────────────────── */
   :root {
@@ -501,6 +510,7 @@
     </svg>
   </div>
 </header>
+<script src="holidays.js"></script>
 <div class="wrap">
   <div id="demo" class="banner" hidden><p><b>Demo.</b> <span id="demo-text"></span> Not connected to the Google Sheet yet.</p></div>
   <div id="errors" class="banner" hidden></div>

@@ -83,6 +83,12 @@ week's picks need to be saved as `weeks/week-NN.csv` (or ask Claude to do it).
 ## Notes
 
 - Wins are counted from the actual scores, never from cell colors or a totals row.
+- Holiday looks switch on by themselves: Thanksgiving week, then a new one each
+  pick'em week in December (First Snow, Ugly Sweater, Christmas Lights, New
+  Year's Eve). See `holidayTheme` in `config.js` to pin or turn them off, or add
+  `?holiday=christmas` (snow, sweater, newyear, gingerbread…) to the address to
+  preview one. The moving decorations stop for anyone whose phone is set to
+  reduce motion.
 - The page opens in light mode. The moon button at the top switches to dark mode, and each phone remembers its own choice.
 - A tied NFL game counts as a wrong pick for everyone.
 - "Still alive" checks every possible result of the games left (and the tiebreaker
