@@ -2,19 +2,19 @@ Week,14
 Tiebreaker rule,closest
 Tiebreaker total
 Away,Home,Winner override,Alex,Bailey,Brennan,Cory,Dickey,Eric,Gregg,Josh,Kim,Tina,Tyler,Sam
-Vikings,Patriots,,,Vikings,,,,Vikings,,,,,,
-Buccaneers,Ravens,,,Ravens,,,,Buccaneers,,,,,,
-Saints,Panthers,,,Panthers,,,,Panthers,,,,,,
-Falcons,Browns,,,Browns,,,,Browns,,,,,,
-Titans,Lions,,,Lions,,,,Lions,,,,,,
-Bears,Dolphins,,,Bears,,,,Bears,,,,,,
-Broncos,Jets,,,Jets,,,,Broncos,,,,,,
-Colts,Eagles,,,Eagles,,,,Colts,,,,,,
-Texans,Commanders,,,Texans,,,,Texans,,,,,,
-Chiefs,Bengals,,,Chiefs,,,,Bengals,,,,,,
-Chargers,Raiders,,,Raiders,,,,Raiders,,,,,,
-Giants,Seahawks,,,Seahawks,,,,Seahawks,,,,,,
-Rams,49ers,,,49ers,,,,49ers,,,,,,
-Bills,Packers,,,Packers,,,,Bills,,,,,,
-Steelers,Jaguars,,,Jaguars,,,,Jaguars,,,,,,
+Vikings,Patriots,,Patriots,Vikings,,Vikings,,Vikings,Vikings,Vikings,Patriots,,,Vikings
+Buccaneers,Ravens,,Ravens,Ravens,,Ravens,,Buccaneers,Buccaneers,Buccaneers,Ravens,,,Buccaneers
+Saints,Panthers,,Panthers,Panthers,,Panthers,,Panthers,Panthers,Saints,Panthers,,,Panthers
+Falcons,Browns,,Falcons,Browns,,Browns,,Browns,Browns,Falcons,Browns,,,Browns
+Titans,Lions,,Lions,Lions,,Lions,,Lions,Lions,Lions,Titans,,,Lions
+Bears,Dolphins,,Bears,Bears,,Bears,,Bears,Bears,Bears,Dolphins,,,Bears
+Broncos,Jets,,Broncos,Jets,,Broncos,,Broncos,Broncos,Broncos,Broncos,,,Broncos
+Colts,Eagles,,Eagles,Eagles,,Eagles,,Colts,Colts,Eagles,Colts,,,Eagles
+Texans,Commanders,,Commanders,Texans,,Texans,,Texans,Commanders,,Commanders,,,Texans
+Chiefs,Bengals,,Chiefs,Chiefs,,Chiefs,,Bengals,Bengals,Bengals,Chiefs,,,Chiefs
+Chargers,Raiders,,Raiders,Raiders,,Raiders,,Raiders,Chargers,Chargers,Raiders,,,Chargers
+Giants,Seahawks,,Seahawks,Seahawks,,Seahawks,,Seahawks,Seahawks,Giants,Seahawks,,,Seahawks
+Rams,49ers,,49ers,49ers,,49ers,,49ers,49ers,49ers,49ers,,,49ers
+Bills,Packers,,Bills,Packers,,Bills,,Bills,Bills,Bills,Bills,,,Bills
+Steelers,Jaguars,,Jaguars,Jaguars,,Jaguars,,Jaguars,Jaguars,Jaguars,Jaguars,,,Jaguars
 Tiebreaker,,,,,,,,,,,,,,
