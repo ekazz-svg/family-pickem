@@ -546,6 +546,7 @@
     $('#hero').innerHTML = renderHero();
     $('#main').innerHTML = [renderBoard(), renderGames(), renderTiebreak(), renderSeason(), renderGrid(), renderWarnings()].join('');
     if (wasOpen) document.querySelector('details.finals')?.setAttribute('open', '');
+    document.dispatchEvent(new CustomEvent('pickem:rendered', { detail: last }));
   }
 
   const chip = (name) => `<span class="chip${name === me ? ' me' : ''}">${esc(name)}</span>`;
