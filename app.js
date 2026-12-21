@@ -846,7 +846,7 @@
   });
   $('#me').addEventListener('change', (e) => { me = e.target.value; store.set(ME_KEY, me); if (last) render(); });
 
-  // Exposed for testing in Node.
-  window.PICKEM_INTERNALS = { parseCSV, parseSheet, teamCode, merge, score, analyze, demoEvents };
+  // Exposed for testing in Node, and for race.js (teamTile, teamName).
+  window.PICKEM_INTERNALS = { parseCSV, parseSheet, teamCode, merge, score, analyze, demoEvents, teamTile, teamName };
   if (!window.PICKEM_NO_AUTOLOAD) load();
 })();
