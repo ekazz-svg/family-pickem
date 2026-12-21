@@ -100,7 +100,7 @@
     }).join('');
 
     var teams = esc(tb.away) + ' at ' + esc(tb.home);
-    var score = tb.awayScore != null ? esc(tb.away) + ' ' + tb.awayScore + ', ' + esc(tb.home) + ' ' + tb.homeScore : '';
+    var score = tb.state !== 'pre' && tb.awayScore != null ? esc(tb.away) + ' ' + tb.awayScore + ', ' + esc(tb.home) + ' ' + tb.homeScore : '';
     var clock = final ? 'Final' : tb.state === 'pre' ? 'Kickoff 8:15 PM ET' : (tb.detail || 'Live');
 
     var status;
