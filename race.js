@@ -51,7 +51,9 @@
     if (inIt.length < 2) inIt = guessers;
     var rows = inIt.map(function (p) { return { n: p, g: guesses[p], pick: tb.picks && tb.picks[p] }; })
       .sort(function (a, b) { return a.g - b.g || (a.n < b.n ? -1 : 1); });
-    rows.forEach(function (r, i) { r.c = COLORS[i % COLORS.length]; });
+    // Same jersey color each person has in the rest of the page (.k0 to .k11 in index.html).
+    var kit = window.PICKEM_INTERNALS && window.PICKEM_INTERNALS.kit;
+    rows.forEach(function (r, i) { r.c = kit ? kit(r.n) : COLORS[i % COLORS.length]; });
 
     var live = tb.state !== 'pre' && tb.awayScore != null && !tb.manual;
     var total = last.tbTotal != null ? last.tbTotal : live ? tb.awayScore + tb.homeScore : null;
@@ -79,7 +81,7 @@
 
   // Kickoff clock: "1 hr 28 min", refreshed on its own between score updates.
   function countdown(iso) {
-    var ms = new Date(iso) - Date.now();
+    var ms = iso ? new Date(iso) - Date.now() : NaN;
     if (isNaN(ms)) return '';
     if (ms <= 0) return 'Any minute';
     var m = Math.ceil(ms / 6e4), h = Math.floor(m / 60), d = Math.floor(h / 24);
@@ -88,7 +90,7 @@
   }
   function kickoff(iso) {
     var d = new Date(iso);
-    if (!iso || isNaN(d)) return 'Tonight';
+    if (!iso || isNaN(d)) return 'Kickoff tonight'; // scores didn't load, so no date from ESPN
     return 'Kickoff ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }) + ' ET';
   }
   setInterval(function () {
@@ -166,7 +168,7 @@
     };
     var mid = total != null
       ? '<b class="rc-total">' + total + '</b><span>combined' + (final ? ', final' : tb.state === 'in' && tb.detail ? ' · ' + esc(tb.detail) : '') + '</span>'
-      : '<b class="rc-count" data-kick="' + esc(tb.date || '') + '">' + (countdown(tb.date) || '8:15 PM') + '</b><span>' + kickoff(tb.date) + '</span>';
+      : '<b class="rc-count"' + (tb.date ? ' data-kick="' + esc(tb.date) + '"' : '') + '>' + (countdown(tb.date) || '8:15 PM ET') + '</b><span>' + kickoff(tb.date) + '</span>';
 
     // ── The field: mowed stripes, a line every 5, hash marks every point ──
     var turf = '', v, x, busy = (hi - lo) / 5 > 6; // busy: number only the 10s

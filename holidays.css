@@ -51,7 +51,7 @@
 
 /* ── Small fun on the page itself ───────────────────────────── */
 [data-hfx] .card h2::before {
-  width: 18px; height: 18px; border-radius: 0; background: center / contain no-repeat;
+  width: 26px; height: 26px; border-radius: 0; background: center / contain no-repeat;
   animation: hol-wob 2.4s ease-in-out infinite;
 }
 [data-holiday="snow"] .card h2::before { animation: hol-spin 6s linear infinite; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233f93b3' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 3 3-3M9 20l3-3 3 3'/%3E%3C/svg%3E"); }
@@ -163,18 +163,24 @@
 
 /* ── Phones ────────────────────────────────────────────────── */
 @media (max-width: 560px) {
-  [data-holiday="snow"] .hero { padding: 20px 112px 40px 0; }
+  /* The headline runs full width; only the line under it makes room for the mascot. */
+  [data-holiday="snow"] .hero { padding: 20px 0 40px; }
+  [data-holiday="snow"] .hero-low { padding-right: 112px; min-height: 92px; }
   .hm-snowman { height: 120px; right: -6px; }
-  [data-holiday="sweater"] .hero { padding: 20px 122px 96px 0; }
+  [data-holiday="sweater"] .hero { padding: 20px 0 96px; }
+  [data-holiday="sweater"] .hero-low { padding-right: 132px; min-height: 84px; }
   .hm-knitball { width: 132px; bottom: 88px; right: -4px; }
-  [data-holiday="christmas"] .hero { padding: 20px 110px 70px 0; }
+  [data-holiday="christmas"] .hero { padding: 20px 0 70px; }
+  [data-holiday="christmas"] .hero-low { padding-right: 112px; min-height: 76px; }
   .hm-santaball { height: 104px; bottom: 36px; }
   .hm-sleigh { top: 2px; width: 110px; }
-  [data-holiday="newyear"] .hero { padding: 20px 122px 34px 0; }
+  [data-holiday="newyear"] .hero { padding: 20px 0 34px; }
+  [data-holiday="newyear"] .hero-low { padding-right: 124px; min-height: 60px; }
   .hm-year { font-size: 44px; -webkit-text-stroke-width: 1.5px; bottom: 40px; right: 6px; }
   .hm-flip { height: 38px; margin: 0 1px; }
   .hm-fireworks { width: 170px; right: -14px; bottom: 30px; }
-  [data-holiday="gingerbread"] .hero { padding: 20px 104px 58px 0; }
+  [data-holiday="gingerbread"] .hero { padding: 20px 0 58px; }
+  [data-holiday="gingerbread"] .hero-low { padding-right: 112px; min-height: 78px; }
   .hm-ginger { height: 118px; right: -6px; }
 }
 

@@ -89,6 +89,9 @@ week's picks need to be saved as `weeks/week-NN.csv` (or ask Claude to do it).
   `?holiday=christmas` (snow, sweater, newyear, gingerbread…) to the address to
   preview one. The moving decorations stop for anyone whose phone is set to
   reduce motion.
+- Each player has one jersey color, used for their helmet, win blocks, trophies and
+  picks everywhere on the page. It comes from their column in the sheet, so keep the
+  columns in the same order. The colors are `.k0` to `.k11` near the top of `index.html`.
 - The page opens in light mode. The moon button at the top switches to dark mode, and each phone remembers its own choice.
 - A tied NFL game counts as a wrong pick for everyone.
 - "Still alive" checks every possible result of the games left (and the tiebreaker
