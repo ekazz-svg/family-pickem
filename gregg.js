@@ -253,7 +253,7 @@
         f.style.opacity = 0; setTimeout(function () { factI++; f.textContent = FACTS[factI % FACTS.length]; f.style.opacity = 1; }, 350);
       }, 4200);
     }
-    document.querySelectorAll('.board tbody tr').forEach(function (tr) {
+    document.querySelectorAll('.stand li, .board tbody tr').forEach(function (tr) {
       var who = tr.querySelector('.who');
       if (who && who.textContent.trim() === NAME && !tr.classList.contains('gx-row')) {
         tr.classList.add('gx-row');

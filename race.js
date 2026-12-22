@@ -51,7 +51,9 @@
     if (inIt.length < 2) inIt = guessers;
     var rows = inIt.map(function (p) { return { n: p, g: guesses[p], pick: tb.picks && tb.picks[p] }; })
       .sort(function (a, b) { return a.g - b.g || (a.n < b.n ? -1 : 1); });
-    rows.forEach(function (r, i) { r.c = COLORS[i % COLORS.length]; });
+    // Same jersey color each person has in the rest of the page (.k0 to .k11 in index.html).
+    var kit = window.PICKEM_INTERNALS && window.PICKEM_INTERNALS.kit;
+    rows.forEach(function (r, i) { r.c = kit ? kit(r.n) : COLORS[i % COLORS.length]; });
 
     var live = tb.state !== 'pre' && tb.awayScore != null && !tb.manual;
     var total = last.tbTotal != null ? last.tbTotal : live ? tb.awayScore + tb.homeScore : null;

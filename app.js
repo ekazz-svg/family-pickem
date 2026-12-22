@@ -74,9 +74,13 @@
     SEA: ['#002244', '#FFFFFF', '#69BE28'], TB: ['#D50A0A', '#FFFFFF', '#34302B'],
     TEN: ['#0C2340', '#FFFFFF', '#4B92DB'], WSH: ['#5A1414', '#FFB612', '#FFB612'],
   };
+  const teamVars = (t) => {
+    const c = TEAM_COLORS[t];
+    return c ? ` style="--tc:${c[0]};--tt:${c[1]};--ts:${c[2]}"` : '';
+  };
   const teamTile = (t) => {
     const c = TEAM_COLORS[t];
-    const style = c ? ` style="--tc:${c[0]};--tt:${c[1]};--ts:${c[2]}"` : '';
+    const style = teamVars(t);
     return `<span class="abbr${c ? ' colored' : ''}"${style} aria-hidden="true">${esc(t)}</span>`;
   };
   const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -225,6 +229,7 @@
     // a column with no picks at all means that person sat the week out, so
     // they're left off this week instead of showing 0 wins. (Before anyone's
     // picks are entered, everyone stays listed.)
+    const roster = people.map((p) => p.name);
     const played = people.filter((p) => games.some((g) => g.picks[p.name]));
     if (played.length) people.splice(0, people.length, ...played);
     people.forEach((p) => {
@@ -237,7 +242,7 @@
     const rule = /same/i.test(settings['tiebreaker rule'] || '') ? 'same' : 'closest';
     const tbTotal = parseFloat(settings['tiebreaker total']);
     const weekWinner = (settings['week winner'] || '').split(/\s*(?:,|&|\band\b)\s*/i).filter(Boolean);
-    return { week: isNaN(week) ? null : week, rule, weekWinner, provisional: settings.provisional || '', tbTotalOverride: isNaN(tbTotal) ? null : tbTotal, people: people.map((p) => p.name), games, guesses, warnings };
+    return { week: isNaN(week) ? null : week, rule, weekWinner, provisional: settings.provisional || '', tbTotalOverride: isNaN(tbTotal) ? null : tbTotal, people: people.map((p) => p.name), roster, games, guesses, warnings };
   }
 
   // ── Live scores (ESPN public scoreboard) ─────────────────────
@@ -461,7 +466,8 @@
   async function load() {
     const btn = $('#refresh');
     btn.disabled = true;
-    btn.textContent = 'Updating…';
+    btn.classList.add('busy');
+    $('#updated').textContent = 'Updating…';
     const errors = [];
     try {
       let csvText;
@@ -498,7 +504,7 @@
     }
     render();
     btn.disabled = false;
-    btn.textContent = 'Refresh';
+    btn.classList.remove('busy');
     schedule();
   }
 
@@ -524,6 +530,7 @@
     if (DEMO) $('#demo-text').textContent = window.PICKEM_DEMO.label + '.';
     const errBox = $('#errors');
     if (last.fatal) {
+      $('#updated').textContent = 'Try again';
       $('#week').textContent = '';
       $('#hero').innerHTML = `<h2>Couldn't load the picks</h2><p class="sub">${esc(last.fatal)}</p>`;
       $('#main').innerHTML = '';
@@ -549,7 +556,21 @@
     document.dispatchEvent(new CustomEvent('pickem:rendered', { detail: last }));
   }
 
-  const chip = (name) => `<span class="chip${name === me ? ' me' : ''}">${esc(name)}</span>`;
+  // Every player has one jersey color, used everywhere on the page. It comes
+  // from their column in the sheet, so it stays the same week to week.
+  // The colors are .k0 to .k11 in index.html.
+  function kit(name) {
+    const order = [...last.sheet.roster];
+    (last.season || []).forEach((w) => w.stats.forEach((s) => { if (!order.includes(s.name)) order.push(s.name); }));
+    return `k${Math.max(0, order.indexOf(name)) % 12}`;
+  }
+  const HELMET = `<svg class="helmet" viewBox="0 0 64 54" aria-hidden="true" focusable="false">
+    <path class="h-mask" d="M37 36H57.5Q61.5 36 60.6 31.5L59.6 27M38.5 44.5H52Q57 44.5 58 36M49 28L51 44.5"/>
+    <path class="h-shell" d="M5 31C3.5 14 15 3 32 3C48 3 58.5 12.5 60 27.5L42 28.5C37.5 28.8 36 31.5 36.8 35.5L39.2 46.5C35.5 51 26.5 51.2 21.5 47.5L18 42.5C10.5 42.5 6 38.5 5 31Z"/>
+    <path class="h-stripe" d="M7.5 24C10 12.5 19.5 7.5 32 7.5C43 7.5 51.5 12.5 55 21"/>
+    <circle class="h-ear" cx="27" cy="33.5" r="3.2"/></svg>`;
+
+  const chip = (name) => `<span class="chip ${kit(name)}${name === me ? ' me' : ''}">${esc(name)}</span>`;
 
   function renderHero() {
     const { games, stats, paths } = last;
@@ -588,8 +609,9 @@
     const prog = `${done} of ${games.length} final${live ? ` · ${live} live` : ''}`;
     const eyebrow = left === 0 ? 'Final results' : live ? 'Live now' : done === 0 ? 'Up next' : 'In progress';
     return `<p class="eyebrow">${HOLIDAY_EYEBROW[HOLIDAY] ? `<span class="hol">${HOLIDAY_EYEBROW[HOLIDAY]}</span> · ` : ''}${eyebrow}</p>
-      <h2>${esc(headline)}</h2><p class="sub">${esc(sub)}</p>
-      <div class="progress" role="img" aria-label="${esc(prog)}"><div class="segs">${segs}</div><span class="lbl">${esc(prog)}</span></div>`;
+      <h2>${esc(headline)}</h2>
+      <div class="hero-low"><p class="sub">${esc(sub)}</p>
+      <div class="segs" role="img" aria-label="${esc(prog)}">${segs}</div></div>`;
   }
 
   // What each person needs ("Needs Commanders …") stays hidden until every game
@@ -617,33 +639,44 @@
     return `<span class="badge alive"><span class="dot" aria-hidden="true"></span>Still alive</span>${need ? `<span class="need">${esc(need)}</span>` : ''}`;
   }
 
+  // One block per game: wins, then games being won or lost right now, then games
+  // still to play. What's left over is misses.
+  function winBar(s, total) {
+    const later = s.open - s.upNow - s.downNow; // includes tied live games
+    const n = [['w', s.w], ['up', s.upNow], ['dn', s.downNow], ['open', later]];
+    const blocks = n.map(([c, k]) => `<i class="${c}"></i>`.repeat(k)).join('');
+    const miss = '<i></i>'.repeat(Math.max(0, total - s.w - s.open));
+    return `<div class="bar" role="img" aria-label="${s.w} of ${total} right so far, ${s.max} at best">${blocks}${miss}</div>`;
+  }
+
   function renderBoard() {
     const { stats, paths, games } = last;
     const anyLive = games.some((g) => g.state === 'in');
+    const finished = games.every((g) => g.state === 'post');
+    const started = games.some((g) => g.state !== 'pre');
     const rows = stats
       .map((s, i) => ({ s, p: paths[i] }))
-      .sort((a, b) => b.s.w - a.s.w || b.s.upNow - a.s.upNow || b.s.max - a.s.max || a.s.name.localeCompare(b.s.name));
+      // Once it's over, the winner goes above the people they beat on the tiebreaker.
+      .sort((a, b) => b.s.w - a.s.w || b.p.clinched - a.p.clinched || b.s.upNow - a.s.upNow || b.s.max - a.s.max || a.s.name.localeCompare(b.s.name));
     // Ties share a place and the next score down gets the next number (1, 1, 2, 3).
     let rank = 0, prev = null;
     const body = rows.map(({ s, p }) => {
       if (s.w !== prev) { rank++; prev = s.w; }
-      const live = anyLive ? `<td class="num live-col">${s.upNow ? `<span class="up">▲${s.upNow}</span>` : ''}${s.downNow ? ` <span class="down">▼${s.downNow}</span>` : ''}${!s.upNow && !s.downNow ? '<span class="muted">–</span>' : ''}</td>` : '';
-      return `<tr class="${s.name === me ? 'me-row ' : ''}${p.alive ? '' : 'is-out'}">
-        <td class="num rank"><span class="rk${rank === 1 ? ' r1' : ''}">${rank}</span></td>
-        <td class="who">${esc(s.name)}</td>
-        <td class="num rec"><strong>${s.w}</strong><span class="muted">-${s.l}</span></td>
-        ${live}
-        <td class="num">${s.max}</td>
-        <td class="stat">${statusCell(p, s)}</td>
-      </tr>`;
+      const live = s.upNow || s.downNow ? `<span class="live-col">${s.upNow ? `<span class="up">▲ ${s.upNow}<span class="word"> winning</span></span>` : ''}${s.downNow ? `<span class="down">▼ ${s.downNow}<span class="word"> losing</span></span>` : ''}</span>` : '';
+      return `<li class="${kit(s.name)}${rank === 1 && started ? ' first' : ''}${s.name === me ? ' me-row' : ''}${p.alive ? '' : ' is-out'}">
+        <span class="rk${rank === 1 && started ? ' r1' : ''}">${rank}</span>
+        ${HELMET}
+        <span class="who">${esc(s.name)}</span>
+        <span class="rec"><strong>${s.w}</strong><span>-${s.l}</span></span>
+        ${winBar(s, games.length)}
+        <div class="stat">${statusCell(p, s)}${live}${finished ? '' : `<span class="best">Best ${s.max}</span>`}</div>
+      </li>`;
     }).join('');
     return `<section class="card">
       <h2>Standings</h2>
-      <div class="scroll"><table class="board">
-        <thead><tr><th class="num">#</th><th>Player</th><th class="num">W-L</th>${anyLive ? '<th class="num" title="Picks winning / losing in games being played right now">Live</th>' : ''}<th class="num" title="Most wins still possible">Best</th><th>Status</th></tr></thead>
-        <tbody>${body}</tbody>
-      </table></div>
-      <p class="foot">W-L counts finished games. ${anyLive ? '<b>Live</b> shows picks winning ▲ or losing ▼ in games being played now. ' : ''}<b>Best</b> is the most wins still possible. “Still alive” means they can still win the week, checking every possible result of the games left${last.sheet.rule === 'same' ? ', with the tiebreaker rule below' : ''}.${showPaths() ? '' : ' What each person needs to win shows up once the Sunday afternoon games are final.'}</p>
+      <ol class="stand">${body}</ol>
+      <p class="foot keys"><span>Each block is one game:</span> <span class="key"><i class="w"></i>right</span> ${anyLive ? '<span class="key"><i class="up"></i>winning now</span> <span class="key"><i class="dn"></i>losing now</span> ' : ''}${finished ? '' : '<span class="key"><i class="open"></i>still to play</span> '}<span class="key"><i></i>missed</span></p>
+      ${finished ? '' : `<p class="foot"><b>Best</b> is the most wins still possible. “Still alive” means they can still win the week, checking every possible result of the games left${last.sheet.rule === 'same' ? ', with the tiebreaker rule below' : ''}.${showPaths() ? '' : ' What each person needs to win shows up once the Sunday afternoon games are final.'}</p>`}
     </section>`;
   }
 
@@ -655,17 +688,19 @@
     if (g.state === 'post') status = g.manual ? 'Final (entered by hand)' : g.detail || 'Final';
     else if (g.state === 'in') status = `<span class="live-dot" aria-hidden="true"></span>LIVE · ${esc(g.detail)}`;
     else status = esc(kickoffText(g.date) || 'Not started');
-    const side = (t, sc, rec) => {
-      const names = pickers(t);
-      const won = g.state === 'post' && (g.winner === t || (g.tie && CFG.tieCountsAsWin));
-      const lost = g.state === 'post' && g.winner && g.winner !== t;
-      const cls = won ? 'won' : lost ? 'lost' : lead === t ? 'leading' : '';
-      const mark = won ? '<span class="mark good-ink" aria-label="won">✓</span>' : '';
+    const stateOf = (t) => g.state === 'post' && (g.winner === t || (g.tie && CFG.tieCountsAsWin)) ? 'won'
+      : g.state === 'post' && g.winner && g.winner !== t ? 'lost' : lead === t ? 'leading' : '';
+    const side = (t, sc, rec, where) => {
       const showScore = g.state !== 'pre' && sc != null && !g.manual;
-      return `<div class="side ${cls}">
-        <div class="team"><span class="tname">${teamTile(t)}<span class="tlabel">${esc(teamName(t))}${rec ? `<span class="trec" title="Season record">${esc(rec)}</span>` : ''}</span>${mark}</span>${showScore ? `<span class="score">${sc}</span>` : ''}</div>
-        <div class="pickers">${names.length ? names.map(chip).join('') : '<span class="muted small">No one</span>'}<span class="count">${names.length}</span></div>
+      return `<div class="g-side ${where} ${stateOf(t)}"${teamVars(t)}>
+        <span class="g-abbr" aria-hidden="true">${esc(t)}</span>
+        <span class="g-name">${esc(teamName(t))}${rec ? ` <span class="trec" title="Season record">${esc(rec)}</span>` : ''}</span>
+        ${showScore ? `<span class="score">${sc}</span>` : ''}
       </div>`;
+    };
+    const picks = (t) => {
+      const names = pickers(t), st = stateOf(t);
+      return `<div class="pickers ${names.length ? st : ''}"><span class="count">${st === 'won' && names.length ? '<span aria-label="won">✓</span> ' : ''}${names.length ? plural(names.length, 'pick') : 'No picks'}</span>${names.map(chip).join('')}</div>`;
     };
     const turkey = THANKSGIVING && isThanksgiving(g.date);
     const holTag = holidayGameTag(g.date);
@@ -673,8 +708,8 @@
       (holTag ? `<span class="tag hol-tag">${holTag}</span>` : '') + (tbGame ? '<span class="tag">Tiebreaker game</span>' : '');
     return `<article class="game ${g.state}${turkey ? ' turkey' : ''}${holTag ? ' hol-game' : ''}">
       <header><span class="gstatus">${status}</span>${tags ? `<span class="tags">${tags}</span>` : ''}</header>
-      ${side(g.away, g.awayScore, g.awayRec)}
-      ${side(g.home, g.homeScore, g.homeRec)}
+      <div class="g-teams">${side(g.away, g.awayScore, g.awayRec, 'away')}${side(g.home, g.homeScore, g.homeRec, 'home')}</div>
+      <div class="g-picks" style="--a:${Math.max(1, pickers(g.away).length)}fr;--h:${Math.max(1, pickers(g.home).length)}fr">${picks(g.away)}${picks(g.home)}</div>
     </article>`;
   }
 
@@ -684,7 +719,7 @@
     const live = games.filter((g) => g.state === 'in').sort(byTime);
     const next = games.filter((g) => g.state === 'pre').sort(byTime);
     const fin = games.filter((g) => g.state === 'post').sort((a, b) => byTime(b, a));
-    const block = (title, list) => list.length ? `<h3>${title} <span class="muted">${list.length}</span></h3><div class="games">${list.map(gameCard).join('')}</div>` : '';
+    const block = (title, list) => list.length ? `<h3>${title} <span class="muted">${list.length}</span></h3><div class="games${list.length < 3 ? ' few' : ''}">${list.map(gameCard).join('')}</div>` : '';
     // Finished games fold away while anything is still to play, so the live game stays near the top.
     const finals = !fin.length ? '' : live.length || next.length
       ? `<details class="finals"><summary>Final <span class="muted">${fin.length}</span><span class="show">Show</span></summary><div class="games">${fin.map(gameCard).join('')}</div></details>`
@@ -715,13 +750,13 @@
         off = final ? `${d}` : r.guess < total ? `<span class="muted">passed</span>` : `${r.guess - total} to go`;
       }
       const pickMark = tb.state === 'post' && tb.winner ? (r.pick === tb.winner ? ' <span class="good-ink">✓</span>' : r.pick ? ' <span class="bad-ink">✕</span>' : '') : '';
-      return `<tr class="${r.p === me ? 'me-row' : ''}"><td class="who">${esc(r.p)}</td><td>${r.pick ? esc(teamName(r.pick)) + pickMark : '<span class="muted">–</span>'}</td><td class="num">${r.guess ?? '<span class="muted">–</span>'}</td><td class="num">${off}</td></tr>`;
+      return `<tr class="${kit(r.p)}${r.p === me ? ' me-row' : ''}"><td class="who">${HELMET}${esc(r.p)}</td><td class="picked">${r.pick ? teamTile(r.pick) + `<span class="full">${esc(teamName(r.pick))}</span>` + pickMark : '<span class="muted">–</span>'}</td><td class="num guess">${r.guess ?? '<span class="muted">–</span>'}</td><td class="num">${off}</td></tr>`;
     }).join('');
     const ruleText = sheet.rule === 'same'
       ? 'If people are tied on wins, whoever picked the right winner of this game wins. If they picked the same winner, the closest guess at the combined score wins.' + ' If two guesses are equally close, the one that didn’t go over wins.'
       : 'If people are tied on wins, the closest guess at the combined score of this game wins. If two guesses are equally close, the one that didn’t go over wins.';
     let table;
-    if (rows.length) table = `<div class="scroll"><table class="board">
+    if (rows.length) table = `<div class="scroll"><table class="board tb">
         <thead><tr><th>Player</th><th>Picked</th><th class="num">Guess</th><th class="num">${final ? 'Off by' : 'Points to go'}</th></tr></thead>
         <tbody>${body}</tbody>
       </table></div>`;
@@ -744,31 +779,47 @@
 
   function renderGrid() {
     const { games, sheet, stats } = last;
-    const head = sheet.people.map((p) => `<th class="${p === me ? 'me-col' : ''}">${esc(p)}</th>`).join('');
+    const anyLive = games.some((g) => g.state === 'in');
+    const col = (p) => `${kit(p)}${p === me ? ' me-col' : ''}`;
+    const head = sheet.people.map((p) => `<th class="${col(p)}"><span>${esc(p)}</span></th>`).join('');
     const rows = games.map((g) => {
       const lead = g.state === 'in' ? (g.awayScore > g.homeScore ? g.away : g.homeScore > g.awayScore ? g.home : null) : null;
       const cells = sheet.people.map((p) => {
         const t = g.picks[p];
-        if (!t) return `<td class="${p === me ? 'me-col' : ''}"><span class="muted">–</span></td>`;
-        let cls = 'pend', icon = '';
-        if (g.state === 'post') { const ok = g.winner === t || (g.tie && CFG.tieCountsAsWin); cls = ok ? 'ok' : 'no'; icon = ok ? '✓' : '✕'; }
-        else if (lead) { cls = lead === t ? 'up' : 'down'; icon = lead === t ? '▲' : '▼'; }
-        return `<td class="pick ${cls}${p === me ? ' me-col' : ''}">${t}${icon ? ` <span aria-hidden="true">${icon}</span>` : ''}</td>`;
+        if (!t) return `<td class="${col(p)}"><span class="muted">–</span></td>`;
+        let cls = 'pend', word = 'still to play';
+        if (g.state === 'post') { const ok = g.winner === t || (g.tie && CFG.tieCountsAsWin); cls = ok ? 'ok' : 'no'; word = ok ? 'right' : 'wrong'; }
+        else if (lead) { cls = lead === t ? 'up' : 'down'; word = lead === t ? 'winning now' : 'losing now'; }
+        return `<td class="${col(p)}"><span class="pick ${cls}" title="${word}">${t}<span class="sr"> ${word}</span></span></td>`;
       }).join('');
-      const res = g.state === 'post' ? (g.winner ? `<span class="good-ink">${g.winner}</span>` : 'Tie') : g.state === 'in' ? 'Live' : '';
-      return `<tr><th class="gm">${g.away} @ ${g.home}</th><td class="res">${res}</td>${cells}</tr>`;
+      // The winner stays dark in the game's own label, so there's no separate column for it.
+      const nm = (t) => g.state !== 'post' ? t : g.winner === t || !g.winner ? `<b>${t}</b>` : `<s>${t}</s>`;
+      const at = g.state === 'post' && !g.winner ? '<span title="Tied">=</span><span class="sr"> tied </span>' : '<span>@</span>';
+      return `<tr class="${g.state}"><th class="gm">${nm(g.away)} ${at} ${nm(g.home)}</th>${cells}</tr>`;
     }).join('');
-    const tot = stats.map((s) => `<td class="num${s.name === me ? ' me-col' : ''}"><strong>${s.w}</strong></td>`).join('');
+    const tot = stats.map((s) => `<td class="${col(s.name)}"><strong>${s.w}</strong></td>`).join('');
     return `<section class="card">
-      <h2>Everyone's picks${sheet.week ? `: Week ${sheet.week}` : ''}</h2>
-      <div class="scroll grid-wrap"><table class="grid">
-        <thead><tr><th class="gm">Game</th><th>Winner</th>${head}</tr></thead>
+      <h2>Everyone's picks${sheet.week ? `: week ${sheet.week}` : ''}</h2>
+      <div class="scroll grid-wrap"><table class="grid" style="--n:${sheet.people.length};--w:${sheet.people.length > 8 ? 42 : 30}px">
+        <thead><tr><th class="gm"><span class="sr">Game</span></th>${head}</tr></thead>
         <tbody>${rows}</tbody>
-        <tfoot><tr><th class="gm">Wins</th><td></td>${tot}</tr></tfoot>
+        <tfoot><tr><th class="gm">Wins</th>${tot}</tr></tfoot>
       </table></div>
-      <p class="foot">✓ right · ✕ wrong · ▲ winning now · ▼ losing now. Wins are counted from the actual scores, not cell colors.</p>
+      <p class="foot keys"><span class="key"><b class="pick ok k0">KC</b>right</span> <span class="key"><b class="pick no">KC</b>wrong</span>${anyLive ? ' <span class="key"><b class="pick up k0">KC</b>winning now</span> <span class="key"><b class="pick down">KC</b>losing now</span>' : ''}${games.every((g) => g.state === 'post') ? '' : ' <span class="key"><b class="pick pend">KC</b>still to play</span>'}</p>
+      <p class="foot">Wins are counted from the actual scores, not cell colors.</p>
     </section>`;
   }
+
+  // A gold cup with the week number on it and a ribbon in the winner's color.
+  const cup = (label, open) => `<svg class="cup${open ? ' ghost' : ''}" viewBox="0 0 60 78" aria-hidden="true" focusable="false">
+    <path class="c-handle" d="M14 12H6C4 26 9 34 19 36M46 12H54C56 26 51 34 41 36"/>
+    <path class="c-bowl" d="M12 5H48C49 27 44 42 30 46C16 42 11 27 12 5Z"/>
+    <path class="c-shine" d="M17.5 9.5C17.5 22 19.5 31 24 37"/>
+    <path class="c-rim" d="M10 5.5H50"/>
+    <path class="c-stem" d="M27 45H33L34.5 57H25.5Z"/>
+    <path class="c-foot" d="M20 57H40L42 63H18Z"/>
+    <path class="c-ribbon" d="M14 63H46V75H14Z"/>
+    <text x="30" y="${open ? 31 : 30}">${label}</text></svg>`;
 
   function renderSeason() {
     const weeks = (last.season || []).filter((w) => w.week);
@@ -777,40 +828,46 @@
     weeks.forEach((w) => w.stats.forEach((s) => { if (!names.includes(s.name)) names.push(s.name); }));
     const rows = names.map((name) => {
       let W = 0, L = 0, trophies = 0, played = 0;
+      const wonWeeks = [];
       const cells = weeks.map((w) => {
         const s = w.stats.find((x) => x.name === name);
-        if (!s || s.w + s.l + s.open === 0) return '<td class="wk" title="Didn’t play"><span class="muted">·</span></td>';
-        if (w.scoresMissing) return '<td class="wk"><span class="muted" title="Scores didn’t load">?</span></td>';
+        const wk = `Week ${w.week}`;
+        if (!s || s.w + s.l + s.open === 0) return `<i class="off" title="${wk}: didn’t play"></i>`;
+        if (w.scoresMissing) return `<i class="off" title="${wk}: scores didn’t load">?</i>`;
         played++; W += s.w; L += s.l;
         const won = w.winners.includes(name);
-        if (won) trophies++;
-        const tip = `${s.w} right`;
-        if (won) return `<td class="wk wk-win" title="Won the week · ${tip}">🏆</td>`;
-        if (!w.done && !w.winners.length) return `<td class="wk" title="Still being played · ${tip} so far"><span class="muted">…</span></td>`;
+        if (won) { trophies++; wonWeeks.push(w.week); }
         const tie = w.tied.includes(name);
-        return `<td class="wk" title="${tie ? 'Tied for first' : 'Didn’t win'} · ${tip}"><span class="muted">–</span>${tie ? '<sup>*</sup>' : ''}</td>`;
+        const h = s.w + s.l ? Math.round((s.w / (s.w + s.l)) * 100) : 0;
+        const note = won ? ', won the week' : !w.done && !w.winners.length ? ' so far' : tie ? ', tied for first' : '';
+        return `<i class="${won ? 'won' : ''}${!w.done && !w.winners.length ? ' now' : ''}${tie ? ' tie' : ''}" style="--h:${h}%" title="${wk}: ${s.w}-${s.l}${note}"></i>`;
       }).join('');
-      return { name, W, L, trophies, played, pct: W + L ? W / (W + L) : 0, cells };
+      return { name, W, L, trophies, wonWeeks, played, pct: W + L ? W / (W + L) : 0, cells };
     // Most weeks won first; win % breaks ties (and orders everyone with no wins yet).
     }).sort((a, b) => b.trophies - a.trophies || b.pct - a.pct || b.W - a.W || a.name.localeCompare(b.name));
     const anyTie = weeks.some((w) => w.tied.length);
     const live = weeks.find((w) => !w.done && !w.scoresMissing && w.week === last.sheet.week);
     const missing = weeks.filter((w) => w.scoresMissing).map((w) => w.week);
-    const head = weeks.map((w) => `<th class="wk">Wk ${w.week}${w.done ? '' : '*'}${w.provisional ? '†' : ''}</th>`).join('');
     const prov = weeks.filter((w) => w.provisional).map((w) => w.week);
-    const body = rows.map((r) => `<tr class="${r.name === me ? 'me-row' : ''}">
-        <th class="who gm">${esc(r.name)}</th>
-        <td class="num">${r.trophies ? '🏆'.repeat(r.trophies) : '<span class="muted">–</span>'}</td>
-        <td class="num"><strong>${(r.pct * 100).toFixed(1)}%</strong></td>
-        <td class="num">${r.W}-${r.L}</td>
-        ${r.cells}</tr>`).join('');
+    // The trophy case: one shelf section per winner, plus this week's, still up for grabs.
+    const shelf = (cls, cups, plate, n) => `<li class="${cls}" style="--n:${n}"><div class="cups">${cups}</div><div class="plate">${plate}</div></li>`;
+    const shelves = rows.filter((r) => r.trophies).map((r) =>
+      shelf(`${kit(r.name)}${r.name === me ? ' mine' : ''}`, r.wonWeeks.map((w) => cup(w)).join(''),
+        `<b>${esc(r.name)}</b><span class="sr"> won week${r.wonWeeks.length > 1 ? 's' : ''} ${listNames(r.wonWeeks.map(String))}</span>`, r.trophies)).join('')
+      + (live ? shelf('grabs', cup('?', true), `<b>Week ${live.week}</b>`, 1) : '');
+    const body = rows.map((r) => `<tr class="${kit(r.name)}${r.name === me ? ' me-row' : ''}">
+        <th class="who" scope="row">${HELMET}${esc(r.name)}</th>
+        <td class="weeks"><div class="wks">${r.cells}</div></td>
+        <td class="num"><strong>${(r.pct * 100).toFixed(1)}%</strong><span class="wl">${r.W}-${r.L}</span></td></tr>`).join('');
     return `<section class="card">
       <h2>Season bragging rights</h2>
+      ${shelves ? `<ul class="case">${shelves}</ul>` : ''}
       <div class="scroll"><table class="board season">
-        <thead><tr><th class="gm">Player</th><th class="num" title="Weeks won">🏆</th><th class="num">Win %</th><th class="num">W-L</th>${head}</tr></thead>
+        <thead><tr><th>Player</th><th class="weeks"><span class="ends"><span>Wk ${weeks[0].week}</span><span>Wk ${weeks[weeks.length - 1].week}</span></span></th><th class="num">Win %</th></tr></thead>
         <tbody>${body}</tbody>
       </table></div>
-      <p class="foot">Ranked by weeks won. Ties, and everyone without a win yet, are ordered by win %, so missing a week doesn't count against anyone. Every week is re-scored from the official final scores, not the sheet colors. 🏆 won the week, – didn't win, · didn't play.${live ? ` Wk ${live.week}* is still being played (…).` : ''}${missing.length ? ` Scores for Wk ${missing.join(', ')} didn't load; refresh to try again.` : ''}${anyTie ? ' <sup>*</sup> Tied for first, but the tiebreaker isn’t on record yet.' : ''}${prov.length ? ` † Wk ${prov.join(', ')} still needs to be double-checked against the sheet.` : ''}</p>
+      <p class="foot">Each bar is one week, and taller means more right picks. A solid bar with a gold star won the week, and a dot means they didn't play.${live ? ` Week ${live.week} is still being played.` : ''}${missing.length ? ` Scores for week ${missing.join(', ')} didn't load; refresh to try again.` : ''}${anyTie ? ' A ringed bar tied for first, but the tiebreaker isn’t on record yet.' : ''}${prov.length ? ` Week ${prov.join(', ')} still needs to be double-checked against the sheet.` : ''}</p>
+      <p class="foot">Ranked by weeks won. Ties, and everyone without a win yet, are ordered by win %, so missing a week doesn't count against anyone. Every week is re-scored from the official final scores, not the sheet colors.</p>
     </section>`;
   }
 
@@ -846,7 +903,7 @@
   });
   $('#me').addEventListener('change', (e) => { me = e.target.value; store.set(ME_KEY, me); if (last) render(); });
 
-  // Exposed for testing in Node, and for race.js (teamTile, teamName).
-  window.PICKEM_INTERNALS = { parseCSV, parseSheet, teamCode, merge, score, analyze, demoEvents, teamTile, teamName };
+  // Exposed for testing in Node, and for race.js (teamTile, teamName, kit).
+  window.PICKEM_INTERNALS = { parseCSV, parseSheet, teamCode, merge, score, analyze, demoEvents, teamTile, teamName, kit };
   if (!window.PICKEM_NO_AUTOLOAD) load();
 })();
