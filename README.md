@@ -84,11 +84,16 @@ week's picks need to be saved as `weeks/week-NN.csv` (or ask Claude to do it).
 
 - Wins are counted from the actual scores, never from cell colors or a totals row.
 - Holiday looks switch on by themselves: Thanksgiving week, then a new one each
-  pick'em week in December (First Snow, Ugly Sweater, Christmas Lights, New
-  Year's Eve). See `holidayTheme` in `config.js` to pin or turn them off, or add
+  pick'em week in December (First Snow, Ugly Sweater, Christmas, New Year's
+  Eve). See `holidayTheme` in `config.js` to pin or turn them off, or add
   `?holiday=christmas` (snow, sweater, newyear, gingerbread…) to the address to
   preview one. The moving decorations stop for anyone whose phone is set to
   reduce motion.
+- Christmas week has its own files: `christmas.js` (Santa, the village game, the lights
+  and the sounds), `christmas-room.js` (the fireplace, stockings and elves) and
+  `christmas.css`. The reindeer, houses and stockings come from the same picks and
+  scores as the rest of the page, so there is nothing extra to keep up. Sounds only
+  play after a tap.
 - Each player has one jersey color, used for their helmet, win blocks, trophies and
   picks everywhere on the page. It comes from their column in the sheet, so keep the
   columns in the same order. The colors are `.k0` to `.k11` near the top of `index.html`.

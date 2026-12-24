@@ -42,7 +42,6 @@
     });
     return out;
   }
-  var BALL_LACES = '<path d="M63 104 H107 M68 98 v12 M76 98 v12 M84 98 v12 M92 98 v12 M100 98 v12" stroke="#f7f1e4" stroke-width="2.6" stroke-linecap="round"/>';
   var LED = ['#ff5a52', '#ffd34d', '#5fd896', '#6cc0ff', '#ff8fd0'];
   function fb(cx, cy, rx, ry, rot) { // a small brown football with laces
     return '<g transform="rotate(' + rot + ' ' + cx + ' ' + cy + ')"><ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry +
@@ -131,56 +130,10 @@
       })(),
     },
 
-    // ── Christmas week: lights ─────────────────────────────────────────
+    // ── Christmas week: only the label is here. The rest is in christmas.js,
+    //    christmas-room.js and christmas.css.
     christmas: {
       pill: '<svg viewBox="0 0 24 24" fill="none" stroke="#ffe3a3" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="9" width="18" height="12" rx="1.5"/><path d="M2 9h20M12 9v12M12 9C9 3 5 5 7 8M12 9c3-6 7-4 5-1"/></svg>Christmas',
-      fx: function () {
-        return falling(18, ['#fff', '#fff', '#ffe9b8'], [3, 6], [3, 6], '50%') +
-          stars([[52, 88, 8], [60, 120, 7], [66, 62, 10], [50, 140, 6], [95, 92, 8]], '#ffe9a8');
-      },
-      edge: function (w) {
-        var span = 260, wire = '', bulbs = '', n = 0, pal = ['#ff5a52', '#ffcc4d', '#5fd896', '#6cc0ff', '#ff8fc8'];
-        for (var x0 = -20; x0 < w; x0 += span) {
-          var x1 = x0 + span, cx = (x0 + x1) / 2;
-          wire += 'M' + x0 + ' 6 Q' + cx + ' 50 ' + x1 + ' 6 ';
-          [0.12, 0.27, 0.42, 0.58, 0.73, 0.88].forEach(function (t) {
-            var x = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * cx + t * t * x1;
-            var y = (1 - t) * (1 - t) * 6 + 2 * (1 - t) * t * 50 + t * t * 6;
-            var ang = Math.atan2(2 * (1 - t) * 44 - 2 * t * 44, 2 * (1 - t) * (cx - x0) + 2 * t * (x1 - cx)) * 90 / Math.PI;
-            var col = pal[n % 5];
-            bulbs += '<g transform="translate(' + f1(x) + ' ' + f1(y) + ') rotate(' + Math.round(ang) + ')"><rect x="-2.6" y="0" width="5.2" height="5" rx="1" fill="#24382c"/>' +
-              '<path class="hf-bulb" d="M0 4 C5 6 5.5 13 0 18 C-5.5 13 -5 6 0 4Z" fill="' + col + '" style="color:' + col + ';animation-delay:' + (n * 0.11).toFixed(2) + 's"/>' +
-              '<ellipse cx="-1.6" cy="9" rx="1.1" ry="2.4" fill="#fff" opacity=".55"/></g>';
-            n++;
-          });
-        }
-        return '<svg class="hf-lights"><path d="' + wire + '" stroke="#24382c" stroke-width="2" fill="none"/>' + bulbs + '</svg>';
-      },
-      mascot: (function () {
-        var C = '#fdf1d0';
-        function deer(ox, nose) {
-          return '<g transform="translate(' + ox + ' 0)"><g class="hm-gallop" style="transform-box:fill-box;transform-origin:center">' +
-            '<ellipse cx="13" cy="16" rx="9" ry="4.5" fill="' + C + '"/><path d="M6 14 L2 8" stroke="' + C + '" stroke-width="3.4" stroke-linecap="round"/>' +
-            '<ellipse cx="2" cy="7" rx="3.4" ry="2.2" fill="' + C + '"/><path d="M3 5 l-1 -4 M3 5 l3 -3 M2 3 l-3 -1" stroke="' + C + '" stroke-width="1.3" stroke-linecap="round"/>' +
-            '<path d="M7 19 l-4 5 M10 20 l-1 5 M17 20 l3 5 M20 19 l5 3" stroke="' + C + '" stroke-width="1.8" stroke-linecap="round"/></g>' +
-            (nose ? '<circle class="hm-nose" cx="-1" cy="7.4" r="1.9" fill="#ff3b3b"/>' : '') + '</g>';
-        }
-        var trail = [[128, 10, 0], [138, 18, 0.5], [146, 6, 1], [156, 14, 1.4]].map(function (t) {
-          return '<path class="hf-tw" d="M' + t[0] + ' ' + t[1] + ' l1 3 3 1 -3 1 -1 3 -1 -3 -3 -1 3 -1z" fill="#fff3b0" style="animation-delay:-' + t[2] + 's"/>';
-        }).join('');
-        var sleigh = '<svg class="hm-sleigh" viewBox="-6 -6 170 40" overflow="visible">' + deer(0, true) + deer(30, false) +
-          '<path d="M3 10 L66 13" stroke="' + C + '" stroke-width=".9" opacity=".8"/>' +
-          '<circle cx="94" cy="7" r="6" fill="#e8343f"/><circle cx="94" cy="0" r="3.4" fill="#f6d4b4"/><path d="M91 -2 L97 -2 L99 -7 Z" fill="#e8343f"/><circle cx="106" cy="5" r="6" fill="#a8743f"/>' +
-          '<path d="M66 12 h40 q8 0 10 -8 l3 0 q-2 15 -15 15 h-31 q-7 0 -7 -7z" fill="#c9a24a"/>' +
-          '<path d="M64 25 h50 q7 0 7 -6 M74 19 v6 M104 19 v6" stroke="' + C + '" stroke-width="1.6" fill="none" stroke-linecap="round"/>' + trail + '</svg>';
-        var ball = '<svg class="hm-santaball" viewBox="0 0 180 160"><g transform="rotate(-18 85 100)">' +
-          '<ellipse cx="85" cy="104" rx="64" ry="38" fill="#8a4b25" stroke="#4a2814" stroke-width="1.6"/>' +
-          '<path d="M38 80 C45 95 45 113 38 128 M132 80 C125 95 125 113 132 128" stroke="#f7f1e4" stroke-width="4.5" fill="none"/>' + BALL_LACES +
-          '<g class="hm-tip"' + VB(112, 60) + '><path d="M58 66 C60 38 84 20 110 22 C126 24 138 36 142 52 C132 45 121 44 113 48 C114 55 114 60 113 66 Z" fill="#d42a35" stroke="#7e1218" stroke-width="1.4"/>' +
-          '<circle cx="144" cy="56" r="10" fill="#fbf7f0" stroke="#d9cfc0" stroke-width="1.2"/></g>' +
-          '<rect x="50" y="58" width="72" height="16" rx="8" fill="#fbf7f0" stroke="#d9cfc0" stroke-width="1.2"/></g></svg>';
-        return sleigh + ball;
-      })(),
     },
 
     // ── New Year's week ────────────────────────────────────────────────
@@ -268,6 +221,7 @@
 
   var pill = document.querySelector('.holiday-pill');
   if (pill) pill.innerHTML = look.pill.replace('<svg ', '<svg aria-hidden="true" focusable="false" ');
+  if (!look.fx) return;
   function layer(cls, parent, first) {
     var el = document.createElement('div');
     el.className = cls;

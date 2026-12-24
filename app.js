@@ -17,7 +17,7 @@
     christmas: 'Under the tree', newyear: 'Ring it in', gingerbread: 'Fresh baked',
   };
   // The phone's address-bar color for each holiday header.
-  const HOLIDAY_BAR = { snow: '#2a4470', sweater: '#a52234', christmas: '#173d2e', newyear: '#1b1f3d', gingerbread: '#8a4b22' };
+  const HOLIDAY_BAR = { snow: '#2a4470', sweater: '#a52234', christmas: '#0b1738', newyear: '#1b1f3d', gingerbread: '#8a4b22' };
 
   // ── Teams ────────────────────────────────────────────────────
   // code: [nickname, city, ...other spellings people might type]

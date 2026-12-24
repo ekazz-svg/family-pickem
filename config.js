@@ -46,7 +46,7 @@ window.PICKEM_CONFIG = {
   //   then one look per pick'em week in December (Wednesday through Tuesday):
   //     two weeks before Christmas week: "snow"      (First Snow)
   //     the week before Christmas week:  "sweater"   (Ugly Sweater)
-  //     the week with Christmas in it:   "christmas" (Christmas Lights)
+  //     the week with Christmas in it:   "christmas" (Santa's sleigh, the works)
   //     the week with New Year's in it:  "newyear"   (New Year's Eve)
   // and the normal look the rest of the year. Put one of those names here
   // (or "gingerbread", a spare December look) to keep it on; "off" never
