@@ -3,20 +3,20 @@ Tiebreaker rule,closest
 Tiebreaker total
 Sheet marks,Eric = green check / Bailey = red X
 Away,Home,Winner override,Alex,Bailey,Brennan,Cory,Dickey,Eric,Gregg,Josh,Kim,Tina,Tyler,Sam
-Texans,Eagles,,,Texans,,,,Texans,,,,,,
-Packers,Bears,,,Bears,,,,Bears,,,,,,
-Bills,Broncos,,,Bills,,,,Bills,,,,,,
-Rams,Seahawks,,,Seahawks,,,,Seahawks,,,,,,
-Bengals,Colts,,,Bengals,,,,Bengals,,,,,,
-Commanders,Vikings,,,Vikings,,,,Vikings,,,,,,
-Buccaneers,Falcons,,,Falcons,,,,Buccaneers,,,,,,
-Chargers,Dolphins,,,Chargers,,,,Chargers,,,,,,
-Cardinals,Saints,,,Saints,,,,Saints,,,,,,
-Patriots,Jets,,,Jets,,,,Jets,,,,,,
-Panthers,Steelers,,,Steelers,,,,Panthers,,,,,,
-Browns,Ravens,,,Browns,,,,Ravens,,,,,,
-Titans,Raiders,,,Raiders,,,,Titans,,,,,,
-49ers,Chiefs,,,49ers,,,,Chiefs,,,,,,
-Jaguars,Cowboys,,,Jaguars,,,,Jaguars,,,,,,
-Giants,Lions,,,Lions,,,,Lions,,,,,,
+Texans,Eagles,,Eagles,Texans,,,,Texans,Texans,Texans,,Texans,Texans,Texans
+Packers,Bears,,Bears,Bears,,,,Bears,Bears,Bears,,Bears,Bears,Bears
+Bills,Broncos,,Bills,Bills,,,,Bills,Broncos,Bills,,Bills,Bills,Bills
+Rams,Seahawks,,Seahawks,Seahawks,,,,Seahawks,Seahawks,Seahawks,,Seahawks,Rams,Seahawks
+Bengals,Colts,,Bengals,Bengals,,,,Bengals,Bengals,Bengals,,Bengals,Bengals,Bengals
+Commanders,Vikings,,Vikings,Vikings,,,,Vikings,Vikings,Vikings,,Vikings,Vikings,Vikings
+Buccaneers,Falcons,,Falcons,Falcons,,,,Buccaneers,Buccaneers,Falcons,,Buccaneers,Falcons,Buccaneers
+Chargers,Dolphins,,Dolphins,Chargers,,,,Chargers,Chargers,Chargers,,Chargers,Chargers,Chargers
+Cardinals,Saints,,Saints,Saints,,,,Saints,Cardinals,Saints,,Saints,Saints,Saints
+Patriots,Jets,,Patriots,Jets,,,,Jets,Patriots,Patriots,,Patriots,Patriots,Patriots
+Panthers,Steelers,,Panthers,Steelers,,,,Panthers,Panthers,Steelers,,Panthers,Panthers,Steelers
+Browns,Ravens,,Ravens,Browns,,,,Ravens,Browns,Ravens,,Browns,Ravens,Browns
+Titans,Raiders,,Raiders,Raiders,,,,Titans,Raiders,Raiders,,Raiders,Raiders,Titans
+49ers,Chiefs,,49ers,49ers,,,,Chiefs,49ers,49ers,,49ers,Chiefs,49ers
+Jaguars,Cowboys,,Jaguars,Jaguars,,,,Jaguars,Jaguars,Cowboys,,Cowboys,Jaguars,Jaguars
+Giants,Lions,,Lions,Lions,,,,Lions,Lions,Lions,,Lions,Lions,Lions
 Tiebreaker,,,,,,,,,,,,,,
