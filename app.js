@@ -591,7 +591,10 @@
       headline = `Week ${last.sheet.week || ''} hasn't started yet`;
       sub = next ? `First game: ${teamName(next.away)} @ ${teamName(next.home)}, ${kickoffText(next.date)}.` : `${games.length} games this week.`;
     } else {
-      headline = leaders.length === 1 ? `${leaders[0]} leads with ${plural(top, 'win')}` : `${listNames(leaders)} tied with ${plural(top, 'win')}`;
+      const clinchedNow = paths.filter((p) => p.clinched).map((p) => p.name);
+      headline = clinchedNow.length
+        ? `🏆 ${listNames(clinchedNow)} ${clinchedNow.length > 1 ? 'share' : 'wins'} Week ${last.sheet.week || ''}`
+        : leaders.length === 1 ? `${leaders[0]} leads with ${plural(top, 'win')}` : `${listNames(leaders)} tied with ${plural(top, 'win')}`;
       const bits = [`${done} of ${games.length} games final`];
       if (live) bits.push(`${plural(live, 'game')} live now`);
       const alive = paths.filter((p) => p.alive).length;
