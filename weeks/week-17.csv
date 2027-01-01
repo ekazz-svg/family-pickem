@@ -3,20 +3,20 @@ Tiebreaker rule,closest
 Tiebreaker total
 Sheet marks,Eric = green check / Bailey = red X
 Away,Home,Winner override,Alex,Bailey,Brennan,Cory,Dickey,Eric,Gregg,Josh,Kim,Tina,Tyler,Sam
-Ravens,Bengals,,,Bengals,,,,Bengals,,,,,,
-Commanders,Jaguars,,,Jaguars,,,,Jaguars,,,,,,
-Chiefs,Chargers,,,Chiefs,,,,Chiefs,,,,,,
-Saints,Falcons,,,Saints,,,,Falcons,,,,,,
-Colts,Browns,,,Browns,,,,Browns,,,,,,
-Giants,Cowboys,,,Giants,,,,Giants,,,,,,
-Steelers,Titans,,,Steelers,,,,Steelers,,,,,,
-Bills,Dolphins,,,Bills,,,,Bills,,,,,,
-Vikings,Jets,,,Vikings,,,,Vikings,,,,,,
-Seahawks,Panthers,,,Panthers,,,,Seahawks,,,,,,
-Rams,Buccaneers,,,Rams,,,,Rams,,,,,,
-Raiders,Cardinals,,,Raiders,,,,Raiders,,,,,,
-Lions,Bears,,,Bears,,,,Bears,,,,,,
-Eagles,49ers,,,49ers,,,,49ers,,,,,,
-Broncos,Patriots,,,Broncos,,,,Patriots,,,,,,
-Texans,Packers,,,Packers,,,,Packers,,,,,,
+Ravens,Bengals,,Ravens,Bengals,,,,Bengals,Bengals,Bengals,Bengals,,,Bengals
+Commanders,Jaguars,,Jaguars,Jaguars,,,,Jaguars,Commanders,Jaguars,Jaguars,,,Jaguars
+Chiefs,Chargers,,Chiefs,Chiefs,,,,Chiefs,Chargers,Chiefs,Chiefs,,,Chiefs
+Saints,Falcons,,Falcons,Falcons,,,,Falcons,Saints,Falcons,Saints,,,Saints
+Colts,Browns,,Browns,Browns,,,,Browns,Browns,Browns,Browns,,,Colts
+Giants,Cowboys,,Giants,Giants,,,,Giants,Giants,Giants,Cowboys,,,Giants
+Steelers,Titans,,Steelers,Steelers,,,,Steelers,Titans,Steelers,Titans,,,Steelers
+Bills,Dolphins,,Bills,Bills,,,,Bills,Bills,Bills,Bills,,,Dolphins
+Vikings,Jets,,Vikings,Vikings,,,,Vikings,Vikings,Vikings,Jets,,,Vikings
+Seahawks,Panthers,,Seahawks,Seahawks,,,,Seahawks,Seahawks,Seahawks,Panthers,,,Seahawks
+Rams,Buccaneers,,Rams,Rams,,,,Rams,Rams,Rams,Rams,,,Rams
+Raiders,Cardinals,,Raiders,Raiders,,,,Raiders,Cardinals,Raiders,Raiders,,,Raiders
+Lions,Bears,,Bears,Bears,,,,Bears,Lions,Bears,Lions,,,Bears
+Eagles,49ers,,49ers,49ers,,,,49ers,49ers,49ers,49ers,,,49ers
+Broncos,Patriots,,Patriots,Patriots,,,,Patriots,Broncos,Broncos,Patriots,,,Patriots
+Texans,Packers,,Packers,Packers,,,,Packers,Packers,Packers,Packers,,,Texans
 Tiebreaker,,,,,,,,,,,,,,
